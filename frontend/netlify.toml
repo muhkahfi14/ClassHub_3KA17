@@ -1,4 +1,16 @@
-const supabase = createClient(
-  "https://classhub3ka17.netlify.app/supabase",
-  SUPABASE_ANON_KEY
-)
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Proxy Supabase requests through the site
+[[redirects]]
+  from = "/supabase/*"
+  to = "https://daeqfioixqwlzrrnevhy.supabase.co/:splat"
+  status = 200
+  force = true
+
+# Single-page app fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
