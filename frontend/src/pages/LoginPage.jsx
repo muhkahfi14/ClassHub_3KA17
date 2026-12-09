@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Lock, User, Moon, Sun, AlertCircle } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { API_BASE_URL, parseJsonResponse } from '../config/api';
 
 export default function LoginPage({ onLoginSuccess }) {
   const { darkMode, toggleDarkMode } = useTheme();
@@ -15,19 +16,26 @@ export default function LoginPage({ onLoginSuccess }) {
     setLoading(true);
 
     try {
-      const res = await fetch('http://localhost:5000/api/auth/login', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ npm, password }),
+        body: JSON.stringify({ npm: npm.trim(), password }),
       });
-      const data = await res.json();
+      const data = await parseJsonResponse(res);
 
-      if (!res.ok) throw new Error(data.message || 'Gagal login');
+      if (!res.ok) {
+        const detail = data.error ? ` (${data.error})` : '';
+        throw new Error(`${data.message || 'Gagal login'}${detail}`);
+      }
       localStorage.setItem('classhub_token', data.token);
       localStorage.setItem('classhub_user', JSON.stringify(data.user));
       onLoginSuccess(data.user, data.token);
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.message === 'Failed to fetch'
+          ? 'Tidak dapat terhubung ke server. Pastikan backend berjalan di port 5000.'
+          : err.message
+      );
     } finally {
       setLoading(false);
     }
@@ -36,7 +44,9 @@ export default function LoginPage({ onLoginSuccess }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-4 transition-colors">
       <button
+        type="button"
         onClick={toggleDarkMode}
+        aria-label="Ganti tema gelap atau terang"
         className="fixed top-4 right-4 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-sm"
       >
         {darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
@@ -49,7 +59,7 @@ export default function LoginPage({ onLoginSuccess }) {
           </div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Masuk CLASS HUB 3KA17</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Gunakan 8 digit NPM terdaftar untuk mengakses portal kelas
+            Gunakan NPM (8 digit) atau username terdaftar untuk mengakses portal kelas
           </p>
         </div>
 
@@ -63,18 +73,17 @@ export default function LoginPage({ onLoginSuccess }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              NPM (8 Digit Angka)
+              NPM atau Username
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
                 type="text"
-                maxLength={8}
-                pattern="[0-9]{8}"
+                maxLength={50}
                 required
                 value={npm}
-                onChange={(e) => setNpm(e.target.value.replace(/\D/g, ''))}
-                placeholder="Contoh: 10124898"
+                onChange={(e) => setNpm(e.target.value)}
+                placeholder="Contoh: 10124898 atau admin"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
               />
             </div>

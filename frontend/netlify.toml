@@ -1,0 +1,4 @@
+const supabase = createClient(
+  "https://classhub3ka17.netlify.app/supabase",
+  SUPABASE_ANON_KEY
+)

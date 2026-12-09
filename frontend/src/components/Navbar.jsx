@@ -9,6 +9,7 @@ export default function Navbar({ user, activeTab, setActiveTab, onLogout }) {
     Cuti: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
     'Non-Aktif': 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
   };
+  const currentStatus = user.status_mahasiswa || 'Aktif';
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
@@ -56,8 +57,8 @@ export default function Navbar({ user, activeTab, setActiveTab, onLogout }) {
             <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
               {user.nama_lengkap} {user.npm ? `(${user.npm})` : ''}
             </span>
-            <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${statusColor[user.status_mahasiswa]}`}>
-              Status: {user.status_mahasiswa} • {user.peran === 'admin' ? 'Admin CMS' : 'Anggota'}
+            <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${statusColor[currentStatus] || statusColor.Aktif}`}>
+              Status: {currentStatus} • {user.peran === 'admin' ? 'Admin CMS' : 'Anggota'}
             </span>
           </div>
 
